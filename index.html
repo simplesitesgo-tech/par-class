@@ -1,0 +1,600 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Par: Class Database</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Figtree:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<style>
+:root{--bg:#F6F8F7;--card:#fff;--ink:#14201B;--mute:#5E6B66;--line:#E3E8E5;--green:#0F7A4A;--green-soft:#E6F3EC;--amber:#A35F00;--amber-soft:#FFF3DC;--red:#C2362B;--red-soft:#FDECEA;--blue:#2457C5;--blue-soft:#E8EFFE}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 Figtree,system-ui,sans-serif}
+header{background:#fff;border-bottom:1px solid var(--line);position:sticky;top:0;z-index:5}
+.hin{max-width:860px;margin:0 auto;padding:10px 16px;display:flex;align-items:center;gap:16px;flex-wrap:wrap}
+.brand{display:flex;align-items:center;gap:9px;font-weight:800;font-size:20px}
+nav{display:flex;gap:4px}
+nav button{border:0;background:none;border-radius:999px;padding:8px 14px;font-weight:700;color:var(--mute)}
+nav button[aria-current=true]{background:var(--green-soft);color:var(--green)}
+.grow{flex:1}
+label.pick{display:flex;align-items:center;gap:8px;font-size:13px;font-weight:600;color:var(--mute)}
+select,input{font:inherit;padding:8px 10px;border:1px solid var(--line);border-radius:10px;background:#fff;color:var(--ink);min-width:0}
+button{font:inherit;font-weight:700;border-radius:999px;padding:9px 16px;border:1px solid var(--line);background:#fff;color:var(--ink);cursor:pointer}
+button.p{background:var(--green);border-color:var(--green);color:#fff}
+button.link{border:0;background:none;padding:2px 4px;color:var(--mute);font-weight:600;font-size:13px}
+main{max-width:860px;margin:0 auto;padding:28px 16px 40px}
+h1{font-size:28px;line-height:1.2;margin:0 0 6px}
+.sub{color:var(--mute);margin:0 0 22px}
+/* class list */
+.cls{background:var(--card);border:1px solid var(--line);border-radius:18px;margin-bottom:12px;overflow:hidden}
+.row{display:flex;gap:16px;align-items:center;padding:18px 20px;cursor:pointer;width:100%;border:0;border-radius:0;background:none;text-align:left;font-weight:400}
+.row:hover{background:#FAFCFB}
+.row .txt{flex:1;min-width:0}
+.code{font-weight:800;font-size:13px;letter-spacing:.03em;color:var(--mute);text-transform:uppercase}
+.say{font-size:19px;line-height:1.35;margin-top:2px}
+.say b{font-weight:800}
+.meta{font-size:13px;color:var(--mute);margin-top:4px}
+.pill{font-size:12px;font-weight:800;padding:5px 11px;border-radius:999px;white-space:nowrap}
+.done,.lock,.on{background:var(--green-soft);color:var(--green)}.push{background:var(--amber-soft);color:var(--amber)}
+.tough{background:var(--blue-soft);color:var(--blue)}.out{background:var(--red-soft);color:var(--red)}
+.chev{color:var(--mute);transition:transform .15s;flex:none}
+.cls.open .chev{transform:rotate(180deg)}
+.detail{display:none;border-top:1px solid var(--line);padding:16px 20px 20px;background:#FCFDFC}
+.cls.open .detail{display:block}
+.goal{display:flex;align-items:center;gap:8px;font-weight:600;font-size:14px;color:var(--mute)}
+.goal select{padding:5px 8px;font-weight:700;font-size:14px}
+.goalbar{display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap;padding:0 20px 14px}
+.hint{color:var(--mute);font-size:13px;margin:0 0 4px}
+td.wi{width:96px;padding-left:12px}td.wi input{width:90px;padding:5px 8px;font-size:14px}
+h3{font-size:14px;margin:16px 0 6px;color:var(--mute);text-transform:uppercase;letter-spacing:.04em}
+table{width:100%;border-collapse:collapse;font-size:15px}
+td{padding:9px 0;border-top:1px solid var(--line);vertical-align:middle}
+td.r{text-align:right;white-space:nowrap;font-weight:800}
+td .d{color:var(--mute);font-size:13px;font-weight:400}
+.form{display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin-top:6px}
+.form select{flex:2;min-width:160px}.form input{flex:1;min-width:90px}
+details summary{cursor:pointer;color:var(--mute);font-size:14px;font-weight:600;margin-top:16px}
+/* insights */
+.ins{background:var(--card);border:1px solid var(--line);border-radius:18px;padding:18px 20px;margin-bottom:14px}
+.ins .q{font-size:13px;font-weight:800;color:var(--mute);text-transform:uppercase;letter-spacing:.04em}
+.ins .a{font-size:20px;font-weight:700;margin:2px 0 12px;line-height:1.3}
+.cv{position:relative;height:260px}
+.sql{font:12px/1.45 ui-monospace,Menlo,monospace;color:var(--mute);background:var(--bg);border-radius:8px;padding:10px;white-space:pre-wrap;margin-top:8px}
+footer{max-width:860px;margin:0 auto;padding:0 16px 40px;display:flex;gap:10px;flex-wrap:wrap;align-items:center;color:var(--mute);font-size:13px}
+footer button{font-size:13px;padding:7px 12px}
+.bm{display:inline-flex;align-items:center;gap:8px;background:var(--green);color:#fff;font-weight:800;text-decoration:none;padding:10px 18px;border-radius:999px;cursor:grab}
+.btnlink{display:inline-block;text-decoration:none;color:var(--ink);font-weight:700;border:1px solid var(--line);border-radius:999px;padding:9px 16px}
+textarea{width:100%;min-height:110px;font:13px/1.4 ui-monospace,Menlo,monospace;padding:10px;border:1px solid var(--line);border-radius:10px;margin:10px 0}
+.you{background:var(--green-soft);border:1px solid #CFE6D9;border-radius:14px;padding:12px 16px;margin:0 0 18px;font-size:14px}
+.status{background:var(--card);border:1px solid var(--line);border-radius:18px;padding:28px;text-align:center}
+#toast{position:fixed;left:50%;bottom:20px;transform:translateX(-50%);background:var(--ink);color:#fff;padding:10px 16px;border-radius:12px;font-weight:600;opacity:0;transition:opacity .2s;pointer-events:none}
+#toast.show{opacity:1}
+.load{padding:60px 0;text-align:center;color:var(--mute)}
+.err{color:var(--red);font-weight:600}
+@media (max-width:560px){.say{font-size:17px}.row{padding:16px}.detail{padding:14px 16px 18px}h1{font-size:24px}}
+</style>
+</head>
+<body>
+<header><div class="hin">
+  <div class="brand"><svg width="30" height="30" viewBox="0 0 40 40" aria-hidden="true"><rect width="40" height="40" rx="10" fill="#0F7A4A"/><circle cx="20" cy="21" r="11.5" fill="none" stroke="#fff" stroke-opacity=".28" stroke-width="3"/><path d="M20 9.5a11.5 11.5 0 1 1-11.5 11.5" fill="none" stroke="#fff" stroke-width="3" stroke-linecap="round"/><path d="M19 13.5v13" stroke="#fff" stroke-width="1.8" stroke-linecap="round"/><path d="M19.8 13.6l6.4 2.6-6.4 2.6z" fill="#F5C518"/></svg>Par</div>
+  <nav><button data-view="classes" aria-current="true">My classes</button><button data-view="insights">Insights</button><button data-view="sync">Sync Canvas</button></nav>
+  <div class="grow"></div>
+  <label class="pick">Viewing as <select id="student"></select></label>
+</div></header>
+
+<main id="app"><div class="load">Loading...</div></main>
+
+<footer id="foot" hidden>
+  <button id="download">Download database</button>
+  <button id="reset">Reset to seed data</button>
+  <span>Made-up students. Changes save in this browser only.</span>
+</footer>
+<div id="toast" role="status" aria-live="polite"></div>
+
+<script src="bookmarklet.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/sql.js@1.10.3/dist/sql-wasm.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js"></script>
+<script>
+const KEY = 'par-bus3391-db-v1';
+const SNAPSHOT = '2026-11-20';            // "today" in the seed data
+let SQL, db, studentId, view = 'classes', open = new Set(), charts = {};
+const $ = s => document.querySelector(s);
+const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const fmt = (n, d = 1) => n == null ? '--' : (+n).toFixed(d).replace(/\.0+$/, '');
+const day = iso => new Date(iso + 'T12:00:00').toLocaleDateString('en-US', { month: 'short', day: 'numeric' });
+const an = L => /^[AEF]/.test(L) ? 'an' : 'a';
+
+// ---------- database helpers ----------
+function rows(sql, params = []) {
+  const st = db.prepare(sql); st.bind(params);
+  const out = []; while (st.step()) out.push(st.getAsObject());
+  st.free(); return out;
+}
+function run(sql, params = []) { db.run(sql, params); save(); }
+function save() {
+  try {
+    const b = db.export(); let s = '';
+    for (let i = 0; i < b.length; i += 0x8000) s += String.fromCharCode.apply(null, b.subarray(i, i + 0x8000));
+    localStorage.setItem(KEY, btoa(s));
+  } catch (e) {}
+  db.run('PRAGMA foreign_keys = ON');     // export() resets pragmas
+}
+function toast(msg) { const t = $('#toast'); t.textContent = msg; t.classList.add('show'); clearTimeout(t._h); t._h = setTimeout(() => t.classList.remove('show'), 2600); }
+
+// ---------- the chart queries (Q3, Q4, Q5 from 3_queries.sql) ----------
+const Q3 = `SELECT g.name AS assignment_group, COUNT(*) AS graded_submissions,
+       ROUND(100.0 * SUM(sub.score) / SUM(a.points_possible), 1) AS avg_percent
+FROM Submissions sub
+JOIN Assignments a       ON a.assignment_id = sub.assignment_id
+JOIN Assignment_Groups g ON g.group_id      = a.group_id
+WHERE sub.is_what_if = 0 AND sub.excused = 0 AND a.points_possible > 0
+GROUP BY g.name ORDER BY avg_percent`;
+const Q4 = `SELECT strftime('%Y-%W', a.due_date) AS due_week,
+       MIN(date(a.due_date, '-6 days', 'weekday 1')) AS week_of,
+       COUNT(*) AS assignments_due, SUM(a.points_possible) AS points_due
+FROM Enrollments e
+JOIN Assignment_Groups g ON g.course_id = e.course_id
+JOIN Assignments a       ON a.group_id  = g.group_id
+WHERE e.student_id = ? AND a.due_date IS NOT NULL
+GROUP BY due_week ORDER BY due_week`;
+const Q5 = `WITH group_scores AS (
+  SELECT e.enrollment_id, g.group_id, g.weight_percent,
+         SUM(sub.score) AS earned, SUM(a.points_possible) AS possible
+  FROM Enrollments e
+  JOIN Submissions sub     ON sub.enrollment_id = e.enrollment_id
+  JOIN Assignments a       ON a.assignment_id   = sub.assignment_id
+  JOIN Assignment_Groups g ON g.group_id        = a.group_id
+  WHERE sub.is_what_if = 0 AND sub.excused = 0
+  GROUP BY e.enrollment_id, g.group_id
+)
+SELECT e.enrollment_id, c.code AS course, e.target_percent,
+       ROUND(CASE WHEN c.uses_weights = 1 AND SUM(gs.weight_percent) > 0
+                  THEN SUM(gs.weight_percent * gs.earned / gs.possible) * 100.0 / SUM(gs.weight_percent)
+                  ELSE SUM(gs.earned) * 100.0 / SUM(gs.possible) END, 2) AS current_percent
+FROM group_scores gs
+JOIN Enrollments e ON e.enrollment_id = gs.enrollment_id
+JOIN Courses c     ON c.course_id     = e.course_id
+WHERE gs.possible > 0 AND e.student_id = ?
+GROUP BY e.enrollment_id ORDER BY c.code`;
+
+// ---------- Par math: one score percent p on everything left hits the target ----------
+function analyze(e) {
+  const items = rows(`SELECT g.group_id, g.name AS group_name, g.weight_percent AS w,
+      a.assignment_id, a.name, a.points_possible AS pts, a.due_date,
+      s.submission_id, s.score, s.excused,
+      w.submission_id AS guess_id, w.score AS guess
+    FROM Assignment_Groups g
+    JOIN Assignments a ON a.group_id = g.group_id
+    LEFT JOIN Submissions s ON s.assignment_id = a.assignment_id
+                           AND s.enrollment_id = ? AND s.is_what_if = 0
+    LEFT JOIN Submissions w ON w.assignment_id = a.assignment_id
+                           AND w.enrollment_id = ? AND w.is_what_if = 1
+    WHERE g.course_id = ? ORDER BY a.due_date, a.name`, [e.enrollment_id, e.enrollment_id, e.course_id]);
+  // What-if guesses count as if they were graded; the needed score is spread over the rest.
+  const groups = {};
+  for (const it of items) {
+    const g = groups[it.group_id] ||= { w: it.w, E: 0, G: 0, R: 0 };
+    if (it.excused) continue;
+    const sc = it.score != null ? it.score : it.guess;
+    if (sc != null) { g.E += sc; g.G += it.pts; } else g.R += it.pts;
+  }
+  const T = e.target_percent / 100, gs = Object.values(groups);
+  let p = null, best = null, projected = null;
+  if (e.uses_weights) {
+    const all = gs.filter(g => g.G + g.R > 0 && g.w > 0);
+    const W = all.reduce((s, g) => s + g.w, 0);
+    const a = all.reduce((s, g) => s + g.w * g.E / (g.G + g.R), 0);
+    const b = all.reduce((s, g) => s + g.w * g.R / (g.G + g.R), 0);
+    if (b > 0) { p = (T * W - a) / b; best = (a + b) / W * 100; }
+    else if (W > 0) projected = a / W * 100;
+  } else {
+    const E = gs.reduce((s, g) => s + g.E, 0), G = gs.reduce((s, g) => s + g.G, 0), R = gs.reduce((s, g) => s + g.R, 0);
+    if (R > 0) { p = (T * (G + R) - E) / R; best = (E + R) / (G + R) * 100; }
+    else if (G > 0) projected = E / G * 100;
+  }
+  const remaining = items.filter(i => i.score == null && !i.excused);
+  return {
+    p, best, projected,
+    remaining,
+    guessed: remaining.filter(i => i.guess != null),
+    graded: items.filter(i => i.score != null || i.excused)
+  };
+}
+function status(p) {
+  if (p == null) return ['Done', 'done', 0];
+  if (p <= 0) return ['Locked in', 'lock', 1];
+  if (p > 1) return ['Out of reach', 'out', 5];
+  if (p > 0.95) return ['Tough', 'tough', 4];
+  if (p >= 0.85) return ['Push', 'push', 3];
+  return ['On track', 'on', 2];
+}
+function scale(courseId) { return rows('SELECT letter, min_percent FROM Grade_Scale WHERE course_id = ? ORDER BY min_percent DESC', [courseId]); }
+function letter(courseId, pct) {
+  if (pct == null) return '';
+  const r = scale(courseId).find(s => s.min_percent <= pct + 1e-9);
+  return r ? r.letter : 'F';
+}
+const need = (p, pts) => Math.max(0, Math.ceil(p * pts * 10) / 10);
+
+// The one sentence that answers "what do I need?"
+function sentence(i) {
+  const { e, p, best, projected, remaining, guessed, cur } = i;
+  const L = letter(e.course_id, e.target_percent);
+  const open = remaining.filter(a => a.guess == null);
+  const w = guessed.length ? 'With your what-ifs, ' : '';
+  const W = guessed.length ? 'With your what-ifs, y' : 'Y';
+  if (!remaining.length) return `All graded. You finished with <b>${fmt(cur)}%</b> (${letter(e.course_id, cur)}).`;
+  if (!open.length) { const pl = letter(e.course_id, projected); return `With your what-ifs, you'd finish with <b>${fmt(projected)}%</b> (${an(pl)} ${pl}). Your goal is ${an(L)} ${L}.`; }
+  if (p <= 0) return `${W}ou've locked in ${an(L)} <b>${L}</b>. Even zeros on what's left keep it.`;
+  if (p > 1) { const bl = letter(e.course_id, best); return `${w}${w ? (an(L) === 'an' ? 'an' : 'a') : (an(L) === 'an' ? 'An' : 'A')} ${L} is out of reach. The best you can still get is <b>${fmt(best)}%</b> (${an(bl)} ${bl}).`; }
+  if (open.length === 1) {
+    const a = open[0];
+    return `${w}${w ? 't' : 'T'}o get ${an(L)} <b>${L}</b>, you need <b>${fmt(need(p, a.pts))} out of ${fmt(a.pts)}</b> on the ${esc(a.name)}.`;
+  }
+  return `${w}${w ? 't' : 'T'}o get ${an(L)} <b>${L}</b>, you need about <b>${fmt(p * 100, 0)}%</b> on each of your ${open.length} assignments left.`;
+}
+
+// ---------- My classes ----------
+function load() {
+  const enr = rows(`SELECT e.*, c.code, c.title, c.uses_weights FROM Enrollments e
+    JOIN Courses c ON c.course_id = e.course_id WHERE e.student_id = ? ORDER BY c.code`, [studentId]);
+  const cur = Object.fromEntries(rows(Q5, [studentId]).map(r => [r.enrollment_id, r.current_percent]));
+  return enr.map(e => { const a = analyze(e); return { e, cur: cur[e.enrollment_id] ?? null, ...a, st: status(a.p) }; })
+            .sort((x, y) => y.st[2] - x.st[2] || (y.p ?? -9) - (x.p ?? -9));
+}
+
+function renderClasses() {
+  const st = rows('SELECT name FROM Students WHERE student_id = ?', [studentId])[0];
+  const info = load();
+  const hard = info.filter(i => i.st[2] >= 3).length;
+  $('#app').innerHTML = `
+    <h1>${esc(st.name.split(' ')[0])}, here's what you need.</h1>
+    <p class="sub">${hard ? `${hard} of ${info.length} classes need extra work. They're at the top.` : `You're on track in all ${info.length} classes.`} ${isYou() ? 'Synced from Canvas on' : 'Grades as of'} ${day(asOf())}.</p>
+    ${info.map(classCard).join('')}`;
+
+  const toggle = id => { open.has(id) ? open.delete(id) : open.add(id); render(); };
+  document.querySelectorAll('.row').forEach(b => b.addEventListener('click', () => toggle(+b.dataset.id)));
+  document.querySelectorAll('[data-open]').forEach(b => b.addEventListener('click', () => toggle(+b.dataset.open)));
+  // What-if guesses are saved as Submissions rows with is_what_if = 1 (one per assignment).
+  document.querySelectorAll('[data-wi]').forEach(inp => inp.addEventListener('change', () => {
+    const enr = +inp.dataset.wi, asg = +inp.dataset.asg, pts = +inp.dataset.pts, raw = inp.value.trim();
+    if (raw !== '' && !(+raw >= 0 && +raw <= pts)) { toast('What-if must be between 0 and ' + fmt(pts) + '.'); return render(); }
+    db.run('DELETE FROM Submissions WHERE enrollment_id = ? AND assignment_id = ? AND is_what_if = 1', [enr, asg]);
+    if (raw !== '') db.run('INSERT INTO Submissions (enrollment_id, assignment_id, score, excused, is_what_if) VALUES (?, ?, ?, 0, 1)', [enr, asg, +raw]);
+    save(); render();
+  }));
+  document.querySelectorAll('[data-clear]').forEach(b => b.addEventListener('click', () => {
+    run('DELETE FROM Submissions WHERE enrollment_id = ? AND is_what_if = 1', [+b.dataset.clear]);
+    toast('What-ifs cleared.'); render();
+  }));
+  document.querySelectorAll('[data-goal]').forEach(s => s.addEventListener('change', () => {
+    run('UPDATE Enrollments SET target_percent = ? WHERE enrollment_id = ?', [+s.value, +s.dataset.goal]);
+    toast('Goal updated.'); render();
+  }));
+  document.querySelectorAll('form[data-enr]').forEach(f => f.addEventListener('submit', ev => {
+    ev.preventDefault();
+    const o = f.querySelector('select').selectedOptions[0], score = parseFloat(f.querySelector('input').value);
+    if (!(score >= 0 && score <= +o.dataset.pts)) return toast('Score must be between 0 and ' + fmt(o.dataset.pts) + '.');
+    try {
+      db.run('DELETE FROM Submissions WHERE enrollment_id = ? AND assignment_id = ? AND is_what_if = 1', [+f.dataset.enr, +o.value]);
+      run('INSERT INTO Submissions (enrollment_id, assignment_id, score, excused, is_what_if) VALUES (?, ?, ?, 0, 0)', [+f.dataset.enr, +o.value, score]);
+      toast('Grade saved. Your numbers are updated.'); render();
+    } catch (e) { toast('Could not save: ' + e.message); }
+  }));
+  document.querySelectorAll('[data-del]').forEach(b => b.addEventListener('click', () => {
+    run('DELETE FROM Submissions WHERE submission_id = ?', [+b.dataset.del]);
+    toast('Grade removed.'); render();
+  }));
+}
+
+function canvasNow(cid) { const m = getLocal('-canvas'); return m && m[cid] != null ? ` &middot; Canvas shows ${fmt(m[cid])}%` : ''; }
+function classCard(i) {
+  const { e, cur, p, remaining, graded, st } = i;
+  const id = e.enrollment_id, isOpen = open.has(id);
+  const goalLetter = letter(e.course_id, e.target_percent);
+  const opts = scale(e.course_id).filter(s => s.min_percent >= 70)
+    .map(s => `<option value="${s.min_percent}" ${s.letter === goalLetter ? 'selected' : ''}>${s.letter} (${fmt(s.min_percent)}%+)</option>`).join('');
+  const rem = remaining.map(a => {
+    const n = p == null ? null : need(p, a.pts);
+    const cell = a.guess != null ? '<span class="d">your what-if</span>' : p == null ? '' : p <= 0 ? 'any score' : n > a.pts ? `over ${fmt(a.pts)}` : `need ${fmt(n)} / ${fmt(a.pts)}`;
+    return `<tr><td>${esc(a.name)}<div class="d">Due ${day(a.due_date)}</div></td><td class="r">${cell}</td>
+      <td class="wi"><input type="number" step="0.5" min="0" max="${a.pts}" value="${a.guess ?? ''}" placeholder="what if?" data-wi="${id}" data-asg="${a.assignment_id}" data-pts="${a.pts}" aria-label="What-if score for ${esc(a.name)}"></td></tr>`;
+  }).join('');
+  const done = graded.map(a => `<tr><td>${esc(a.name)}</td>
+      <td class="r">${a.excused ? 'Excused' : fmt(a.score) + ' / ' + fmt(a.pts)} <button class="link" data-del="${a.submission_id}" aria-label="Remove grade for ${esc(a.name)}">remove</button></td></tr>`).join('');
+  return `<div class="cls ${isOpen ? 'open' : ''}">
+    <button class="row" data-id="${id}" aria-expanded="${isOpen}">
+      <div class="txt">
+        <div class="code">${esc(e.code)} &middot; ${esc(e.title)}</div>
+        <div class="say">${sentence(i)}</div>
+        <div class="meta">Right now: ${fmt(cur)}% (${letter(e.course_id, cur)})${canvasNow(e.course_id)} &middot; ${remaining.length} left</div>
+      </div>
+      <span class="pill ${st[1]}">${st[0]}</span>
+      <svg class="chev" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M6 9l6 6 6-6"/></svg>
+    </button>
+    <div class="goalbar"><label class="goal">My goal <select data-goal="${id}">${opts}</select></label>
+      ${remaining.length ? `<button class="link" data-open="${id}">${isOpen ? 'Hide details' : 'Try a what-if score'}</button>` : ''}</div>
+    <div class="detail">
+      ${remaining.length ? `<h3>What you need on each one</h3>
+      <p class="hint">Type a score in "what if?" to see how it changes your grade.${i.guessed.length ? ` <button class="link" data-clear="${id}">Clear what-ifs</button>` : ''}</p>
+      <table>${rem}</table>
+      <h3>Got a grade back?</h3>
+      <form class="form" data-enr="${id}">
+        <select aria-label="Assignment">${remaining.map(a => `<option value="${a.assignment_id}" data-pts="${a.pts}">${esc(a.name)} (out of ${fmt(a.pts)})</option>`).join('')}</select>
+        <input type="number" step="0.5" min="0" required placeholder="Your score" aria-label="Score">
+        <button class="p" type="submit">Save</button>
+      </form>` : ''}
+      <details><summary>Graded so far (${graded.length})</summary><table>${done}</table></details>
+    </div>
+  </div>`;
+}
+
+// ---------- Insights (3 charts from live queries) ----------
+function renderInsights() {
+  const q5 = rows(Q5, [studentId]), q4 = rows(Q4, [studentId]), q3 = rows(Q3);
+  const below = q5.filter(r => r.current_percent < r.target_percent);
+  const ahead = q4.filter(r => r.week_of >= monday(asOf()));
+  const busiest = ahead.reduce((m, r) => !m || r.points_due > m.points_due ? r : m, null);
+  const low = q3[0];
+  const card = (q, a, id, sql, note) => `<div class="ins"><div class="q">${q}</div><div class="a">${a}</div>
+    <div class="cv"><canvas id="${id}"></canvas></div>
+    <details><summary>${note}</summary><div class="sql">${esc(sql)}</div></details></div>`;
+  $('#app').innerHTML = `
+    <h1>Insights</h1>
+    <p class="sub">Three questions, answered straight from the database.</p>
+    ${card('Where am I behind?', below.length ? `You're below your goal in ${below.length} of ${q5.length} classes${below.length ? ': ' + below.map(r => esc(r.course)).join(', ') : ''}.` : `You're at or above your goal in all ${q5.length} classes.`, 'c5', Q5, 'Query 5: current grade per class')}
+    ${card('When is my crunch time?', busiest ? `Your heaviest week left is the week of ${day(busiest.week_of)}: ${fmt(busiest.points_due)} points due.` : 'Nothing left to turn in.', 'c4', Q4, 'Query 4: points due per week')}
+    ${card('What do students struggle with most?', low ? `Across all students, ${esc(low.assignment_group)} have the lowest average: ${fmt(low.avg_percent)}%.` : '', 'c3', Q3, 'Query 3: average score by assignment type')}`;
+
+  Object.values(charts).forEach(c => c.destroy());
+  Chart.defaults.font.family = 'Figtree, system-ui, sans-serif';
+  Chart.defaults.color = '#5E6B66';
+  const grid = { color: '#EEF1EF' };
+  charts.c5 = new Chart($('#c5'), {
+    type: 'bar',
+    data: { labels: q5.map(r => r.course), datasets: [
+      { label: 'Right now', data: q5.map(r => r.current_percent), backgroundColor: q5.map(r => r.current_percent < r.target_percent ? '#A35F00' : '#0F7A4A'), borderRadius: 6 },
+      { label: 'Goal', data: q5.map(r => r.target_percent), backgroundColor: '#D3DBD7', borderRadius: 6 }] },
+    options: { maintainAspectRatio: false, scales: { y: { min: 50, max: 100, grid }, x: { grid: { display: false } } } }
+  });
+  charts.c4 = new Chart($('#c4'), {
+    type: 'bar',
+    data: { labels: q4.map(r => day(r.week_of)), datasets: [{ label: 'Points due', data: q4.map(r => r.points_due),
+      backgroundColor: q4.map(r => r === busiest ? '#A35F00' : r.week_of >= monday(asOf()) ? '#0F7A4A' : '#C7E3D4'), borderRadius: 6 }] },
+    options: { maintainAspectRatio: false, plugins: { legend: { display: false },
+      tooltip: { callbacks: { afterLabel: c => q4[c.dataIndex].assignments_due + ' assignments' } } },
+      scales: { y: { grid, title: { display: true, text: 'points due' } }, x: { grid: { display: false } } } }
+  });
+  charts.c3 = new Chart($('#c3'), {
+    type: 'bar',
+    data: { labels: q3.map(r => r.assignment_group), datasets: [{ label: 'Average %', data: q3.map(r => r.avg_percent),
+      backgroundColor: q3.map((r, k) => k === 0 ? '#A35F00' : '#0F7A4A'), borderRadius: 6 }] },
+    options: { indexAxis: 'y', maintainAspectRatio: false, plugins: { legend: { display: false } },
+      scales: { x: { min: 50, max: 100, grid }, y: { grid: { display: false } } } }
+  });
+}
+function monday(iso) { const d = new Date(iso + 'T12:00:00'); d.setDate(d.getDate() - ((d.getDay() + 6) % 7)); return d.toISOString().slice(0, 10); }
+
+function render() {
+  document.querySelectorAll('nav button').forEach(b => b.setAttribute('aria-current', b.dataset.view === view));
+  if (view !== 'insights') { Object.values(charts).forEach(c => c.destroy()); charts = {}; }
+  view === 'insights' ? renderInsights() : view === 'sync' ? renderSync() : renderClasses();
+}
+
+// ---------- Canvas sync: your real classes become one more student in the same tables ----------
+const YOU = 'You (from Canvas)';
+const STANDARD_SCALE = [['A',93],['A-',90],['B+',87],['B',83],['B-',80],['C+',77],['C',73],['C-',70],['D+',67],['D',63],['D-',60]];
+function youId() { const r = rows('SELECT student_id FROM Students WHERE name = ?', [YOU]); return r.length ? r[0].student_id : null; }
+function getLocal(k) { try { return JSON.parse(localStorage.getItem(KEY + k)); } catch (e) { return null; } }
+function setLocal(k, v) { try { v == null ? localStorage.removeItem(KEY + k) : localStorage.setItem(KEY + k, JSON.stringify(v)); } catch (e) {} }
+const isYou = () => studentId === youId();
+const asOf = () => isYou() && getLocal('-synced') ? getLocal('-synced').slice(0, 10) : SNAPSHOT;
+const localDate = iso => { const d = new Date(iso); if (isNaN(d)) return null; return d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0') + '-' + String(d.getDate()).padStart(2, '0'); };
+
+function removeYou() {
+  const id = youId(); if (id == null) return;
+  // Delete the classes only you are in (sample students' classes stay), then you.
+  for (const c of rows('SELECT course_id FROM Enrollments WHERE student_id = ?', [id]))
+    db.run('DELETE FROM Courses WHERE course_id = ? AND NOT EXISTS (SELECT 1 FROM Enrollments WHERE course_id = ? AND student_id <> ?)', [c.course_id, c.course_id, id]);
+  db.run('DELETE FROM Students WHERE student_id = ?', [id]);
+}
+
+function importCanvas(payload) {
+  if (!payload || !Array.isArray(payload.courses)) throw new Error('That does not look like Par sync data.');
+  const courses = payload.courses.filter(c => c && Array.isArray(c.groups) && c.groups.length && !c.error);
+  if (!courses.length) throw new Error('No classes with assignments came through from Canvas.');
+  const scores = {};
+  db.run('BEGIN');
+  try {
+    removeYou();
+    db.run('INSERT INTO Students (name, major) VALUES (?, ?)', [YOU, 'Synced from Canvas']);
+    const me = youId();
+    for (const c of courses) {
+      let code = String(c.code || c.name || 'Class').slice(0, 60), n = 1;
+      while (rows('SELECT 1 FROM Courses WHERE code = ?', [code]).length) code = String(c.code || c.name).slice(0, 52) + ' (' + (++n) + ')';
+      db.run('INSERT INTO Courses (code, title, uses_weights) VALUES (?, ?, ?)', [code, String(c.name || code).slice(0, 120), c.weighted ? 1 : 0]);
+      const cid = rows('SELECT last_insert_rowid() AS id')[0].id;
+      for (const [L, m] of STANDARD_SCALE) db.run('INSERT INTO Grade_Scale (course_id, letter, min_percent) VALUES (?, ?, ?)', [cid, L, m]);
+      // Starting goal: the next letter up from where Canvas says you are.
+      const now = typeof c.canvasScore === 'number' ? c.canvasScore : null;
+      const up = STANDARD_SCALE.map(x => x[1]).filter(m => now == null || m >= now);
+      const target = now == null ? 90 : now >= 93 ? 93 : Math.min(...up);
+      db.run('INSERT INTO Enrollments (student_id, course_id, target_percent) VALUES (?, ?, ?)', [me, cid, target]);
+      const eid = rows('SELECT last_insert_rowid() AS id')[0].id;
+      if (now != null) scores[cid] = now;
+      const used = new Set();
+      for (const g of c.groups) {
+        let gname = String(g.name || 'Assignments').slice(0, 80), k = 1;
+        while (used.has(gname)) gname = String(g.name || 'Assignments').slice(0, 74) + ' (' + (++k) + ')';
+        used.add(gname);
+        const drop = Math.max(0, parseInt((g.rules || {}).drop_lowest, 10) || 0);
+        db.run('INSERT INTO Assignment_Groups (course_id, name, weight_percent, drop_lowest) VALUES (?, ?, ?, ?)',
+          [cid, gname, c.weighted && typeof g.weight === 'number' && g.weight > 0 ? g.weight : 0, drop]);
+        const gid = rows('SELECT last_insert_rowid() AS id')[0].id;
+        for (const a of g.assignments || []) {
+          if (a.omit || typeof a.pts !== 'number' || a.pts <= 0) continue;   // skip ungraded and 0-point items
+          db.run('INSERT INTO Assignments (group_id, name, points_possible, due_date) VALUES (?, ?, ?, ?)',
+            [gid, String(a.name || 'Untitled').slice(0, 120), a.pts, a.due ? localDate(a.due) : null]);
+          const aid = rows('SELECT last_insert_rowid() AS id')[0].id;
+          if (a.excused) db.run('INSERT INTO Submissions (enrollment_id, assignment_id, score, excused, is_what_if) VALUES (?, ?, NULL, 1, 0)', [eid, aid]);
+          else if (typeof a.score === 'number') db.run('INSERT INTO Submissions (enrollment_id, assignment_id, score, excused, is_what_if) VALUES (?, ?, ?, 0, 0)', [eid, aid, Math.max(0, a.score)]);
+        }
+      }
+    }
+    db.run('COMMIT');
+  } catch (e) { db.run('ROLLBACK'); throw e; }
+  save();
+  setLocal('-canvas', scores);
+  setLocal('-synced', payload.syncedAt || new Date().toISOString());
+  studentId = youId(); open.clear(); view = 'classes';
+  try { localStorage.setItem(KEY + '-student', studentId); } catch (e) {}
+  fillStudents();
+  return courses.length;
+}
+
+function looksLikeCanvasOrigin(origin) {
+  let u; try { u = new URL(origin); } catch (e) { return false; }
+  if (/^(localhost|127\.0\.0\.1)$/.test(location.hostname) && /^(localhost|127\.0\.0\.1)$/.test(u.hostname)) return true;
+  if (u.protocol !== 'https:') return false;
+  return /(^|\.)instructure\.com$/i.test(u.hostname) || /canvas/i.test(u.hostname);
+}
+let syncWait = null;
+function syncStatus(title, sub, bad) {
+  $('#app').innerHTML = `<div class="status"><h1 style="font-size:22px${bad ? ';color:var(--red)' : ''}">${esc(title)}</h1><p class="sub" style="margin:0">${esc(sub)}</p>
+    ${bad ? '<p style="margin-top:14px"><button class="p" id="toSync">Open the Sync Canvas page</button></p>' : ''}</div>`;
+  if (bad) $('#toSync').addEventListener('click', () => { view = 'sync'; render(); });
+}
+function startSync() {
+  history.replaceState(null, '', location.pathname + location.search);
+  if (!window.opener) return false;
+  syncWait = { got: false, t: Date.now() };
+  syncStatus('Waiting for Canvas...', 'Reading your classes from Canvas. Keep this tab open.');
+  const ping = () => {
+    if (!syncWait || syncWait.got) return;
+    try { window.opener && window.opener.postMessage({ type: 'par-ready' }, '*'); } catch (e) {}
+    if (Date.now() - syncWait.t > 45000) { syncWait.got = true; return syncStatus("Par didn't hear back from Canvas.", 'Go back to your Canvas tab and click Sync Canvas again, or use the paste option on the Sync Canvas page.', true); }
+    setTimeout(ping, 400);
+  };
+  ping();
+  return true;
+}
+window.addEventListener('message', e => {
+  const d = e.data;
+  if (!d || typeof d !== 'object' || typeof d.type !== 'string' || !d.type.startsWith('par-')) return;
+  if (['par-ready', 'par-received', 'par-rejected'].includes(d.type)) return;
+  if (!looksLikeCanvasOrigin(e.origin) || !db) { try { e.source && e.source.postMessage({ type: 'par-rejected' }, e.origin); } catch (x) {} return; }
+  if (d.type === 'par-progress') {
+    if (syncWait && !syncWait.got) { syncWait.t = Date.now(); syncStatus('Syncing your classes...', d.total ? d.done + ' of ' + d.total + ' classes loaded' : 'Finding your classes'); }
+  } else if (d.type === 'par-error') {
+    if (syncWait) syncWait.got = true;
+    syncStatus('Sync did not finish.', typeof d.message === 'string' ? d.message.slice(0, 300) : 'Canvas sync failed.', true);
+  } else if (d.type === 'par-sync') {
+    let n;
+    try {
+      if (!d.payload || d.payload.origin !== e.origin) throw new Error('Origin mismatch');
+      n = importCanvas(d.payload);
+    } catch (err) {
+      try { e.source.postMessage({ type: 'par-rejected' }, e.origin); } catch (x) {}
+      if (syncWait) syncWait.got = true;
+      return syncStatus('The data from Canvas did not look right.', String(err && err.message || err).slice(0, 200), true);
+    }
+    if (syncWait) syncWait.got = true;
+    try { e.source.postMessage({ type: 'par-received' }, e.origin); } catch (x) {}
+    render(); toast('Synced ' + n + ' class' + (n === 1 ? '' : 'es') + ' from Canvas.');
+  }
+});
+
+function renderSync() {
+  const me = youId(), synced = getLocal('-synced');
+  $('#app').innerHTML = `
+    <h1>Use Par with your real classes</h1>
+    <p class="sub">Par reads your grades from Canvas and adds you as one more student in the same database. Your grades stay in this browser only. They are never sent anywhere, and never go into the class project's database file.</p>
+    ${me != null ? `<div class="you">Synced ${synced ? 'on ' + new Date(synced).toLocaleDateString('en-US', { month: 'short', day: 'numeric' }) : ''}. Pick <b>${YOU}</b> under "Viewing as" to see your classes. <button class="link" id="unsync">Remove my Canvas data</button></div>` : ''}
+    <div class="ins"><div class="q">Step 1</div><div class="a">Drag this button to your bookmarks bar</div>
+      <a class="bm" id="bm" href="#" onclick="return false">Sync Canvas</a>
+      <p class="hint" style="margin-top:10px">Can't see your bookmarks bar? Press Cmd + Shift + B. You only do this once.</p></div>
+    <div class="ins"><div class="q">Step 2</div><div class="a">Open Canvas, log in, then click Sync Canvas on your bookmarks bar</div>
+      <a class="btnlink" href="https://canvas.calpoly.edu" target="_blank" rel="noopener">Open Canvas</a>
+      <p class="hint" style="margin-top:10px">Par opens in a new tab with your classes.</p></div>
+    <details class="ins"><summary>Sync button not working? Paste your data instead</summary>
+      <p class="hint" style="margin-top:10px">If the sync button copied your data, paste it here.</p>
+      <textarea id="paste" placeholder="Paste sync data here"></textarea>
+      <button class="p" id="pasteBtn">Load my classes</button></details>`;
+  const src = window.PAR_BOOKMARKLET_SOURCE, bm = $('#bm');
+  if (src) {
+    const url = location.origin + location.pathname.replace(/index\.html$/, '');
+    bm.href = 'javascript:' + encodeURIComponent(src.replace('__PAR_URL__', url).replace("'par-app'", "'par-class'"));
+    bm.removeAttribute('onclick');
+    bm.addEventListener('click', ev => { ev.preventDefault(); toast('Drag this button to your bookmarks bar, then click it on Canvas.'); });
+  }
+  if (me != null) $('#unsync').addEventListener('click', () => {
+    if (!confirm('Remove your Canvas classes and grades from Par?')) return;
+    removeYou(); save(); setLocal('-canvas', null); setLocal('-synced', null);
+    fillStudents(); studentId = +$('#student').value; toast('Your Canvas data was removed.'); render();
+  });
+  $('#pasteBtn').addEventListener('click', () => {
+    try { const n = importCanvas(JSON.parse($('#paste').value)); render(); toast('Synced ' + n + ' class' + (n === 1 ? '' : 'es') + '.'); }
+    catch (e) { toast('That did not work: ' + String(e.message || e).slice(0, 120)); }
+  });
+}
+
+function fillStudents() {
+  const students = rows('SELECT student_id, name FROM Students ORDER BY name = ? DESC, name', [YOU]);
+  $('#student').innerHTML = students.map(s => `<option value="${s.student_id}">${esc(s.name)}</option>`).join('');
+  if (students.some(s => s.student_id === studentId)) $('#student').value = studentId;
+  return students;
+}
+
+// ---------- start ----------
+function openDb(bytes) {
+  db = new SQL.Database(bytes);
+  db.run('PRAGMA foreign_keys = ON');
+  const students = fillStudents();
+  let saved = null; try { saved = localStorage.getItem(KEY + '-student'); } catch (e) {}
+  studentId = students.some(s => s.student_id == saved) ? +saved : students[0].student_id;
+  $('#student').value = studentId;
+  $('#foot').hidden = false;
+  if (/^#\/?setup/.test(location.hash)) { view = 'sync'; history.replaceState(null, '', location.pathname + location.search); }
+  if (location.hash === '#sync' && startSync()) return;
+  render();
+}
+async function boot() {
+  try {
+    SQL = await initSqlJs({ locateFile: f => 'https://cdn.jsdelivr.net/npm/sql.js@1.10.3/dist/' + f });
+  } catch (e) { $('#app').innerHTML = '<p class="load err">Could not load the database engine. Check your internet connection and refresh.</p>'; return; }
+  let saved = null; try { saved = localStorage.getItem(KEY); } catch (e) {}
+  if (saved) return openDb(Uint8Array.from(atob(saved), c => c.charCodeAt(0)));
+  try {
+    const r = await fetch('par.db'); if (!r.ok) throw 0;
+    return openDb(new Uint8Array(await r.arrayBuffer()));
+  } catch (e) {
+    $('#app').innerHTML = `<div class="load"><p>Pick the <b>par.db</b> file from the Par-BUS3391 folder to start.</p>
+      <input type="file" id="pick" accept=".db,.sqlite"></div>`;
+    $('#pick').addEventListener('change', async ev => {
+      const f = ev.target.files[0]; if (!f) return;
+      openDb(new Uint8Array(await f.arrayBuffer())); save();
+    });
+  }
+}
+document.querySelectorAll('nav button').forEach(b => b.addEventListener('click', () => { view = b.dataset.view; render(); window.scrollTo(0, 0); }));
+$('#student').addEventListener('change', e => {
+  studentId = +e.target.value; open.clear();
+  try { localStorage.setItem(KEY + '-student', studentId); } catch (err) {}
+  render(); window.scrollTo(0, 0);
+});
+$('#download').addEventListener('click', () => {
+  const blob = new Blob([db.export()], { type: 'application/x-sqlite3' });
+  db.run('PRAGMA foreign_keys = ON');
+  const a = document.createElement('a'); a.href = URL.createObjectURL(blob); a.download = 'par.db'; a.click();
+  setTimeout(() => URL.revokeObjectURL(a.href), 1000);
+});
+$('#reset').addEventListener('click', () => {
+  if (!confirm('Undo all changes and go back to the original seed data?')) return;
+  try { [KEY, KEY + '-canvas', KEY + '-synced', KEY + '-student'].forEach(k => localStorage.removeItem(k)); } catch (e) {}
+  location.reload();
+});
+boot();
+</script>
+</body>
+</html>

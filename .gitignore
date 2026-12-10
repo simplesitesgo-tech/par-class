@@ -1,0 +1,6 @@
+# Ignore everything except the files the live app needs.
+*
+!.gitignore
+!index.html
+!par.db
+!bookmarklet.js
