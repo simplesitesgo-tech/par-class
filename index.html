@@ -753,6 +753,19 @@ function fillStudents() {
 }
 
 // ---------- start ----------
+// Copies of the database saved before Dec 13 still use the old made-up class codes.
+// Rename the 6 sample classes to their real Cal Poly codes. Grades are not touched.
+function renameSampleClasses() {
+  const real = [[1, 'STAT 252', 'STAT 1220', 'Business Statistics II'], [2, 'BUS 391', 'BUS 3387', 'Organizational Behavior'],
+    [3, 'ACCT 212', 'BUS 2215', 'Managerial Accounting'], [4, 'ECON 222', 'ECON 2040', 'Macroeconomics'],
+    [5, 'ENGL 339', 'BUS 3339', 'Writing for the Workplace'], [6, 'MKTG 303', 'BUS 3346', 'Principles of Marketing']];
+  let changed = false;
+  real.forEach(([id, oldCode, code, title]) => {
+    db.run('UPDATE Courses SET code = ?, title = ? WHERE course_id = ? AND code = ?', [code, title, id, oldCode]);
+    if (db.getRowsModified() > 0) changed = true;
+  });
+  if (changed) { save(); render(); }
+}
 function openDb(bytes) {
   db = new SQL.Database(bytes);
   db.run('PRAGMA foreign_keys = ON');
@@ -771,7 +784,7 @@ async function boot() {
     SQL = await initSqlJs({ locateFile: f => 'https://cdn.jsdelivr.net/npm/sql.js@1.10.3/dist/' + f });
   } catch (e) { $('#app').innerHTML = '<p class="load err">Could not load the database engine. Check your internet connection and refresh.</p>'; return; }
   let saved = null; try { saved = localStorage.getItem(KEY); } catch (e) {}
-  if (saved) return openDb(Uint8Array.from(atob(saved), c => c.charCodeAt(0)));
+  if (saved) { openDb(Uint8Array.from(atob(saved), c => c.charCodeAt(0))); renameSampleClasses(); return; }
   try {
     const r = await fetch('par.db'); if (!r.ok) throw 0;
     return openDb(new Uint8Array(await r.arrayBuffer()));
